@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>LJ JASON | 舞美灯光设计</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <style>
+        :root {
+            --accent: #00f0ff;
+            --glow: 0 0 15px rgba(0, 150,180, 0.5);
+            --bg: transparent;
+            --bg-light: transparent;
+            --transition: all 0.4s ease;
+            --video-opacity: 1;
+            --video-brightness: 1;
+            --video-contrast: 1;
+            --overlay-opacity: 0;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+        body { 
+            background: transparent; 
+            color: #e0e0e0; 
+            line-height: 1.8; 
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+        .glow-text {
+            background: linear-gradient(90deg, var(--accent), #ffffff);
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: var(--glow);
+        }
+        header {
+            position: fixed;
+            width: 100%;
+            padding: 30px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 999;
+            background: transparent;
+            transition: var(--transition);
+        }
+        header.scrolled {
+            padding: 15px 5%;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(6px);
+        }
+        .logo { font-size: 20px; font-weight: 400; letter-spacing: 1px; color: #fff; }
+        .logo b { font-weight: 700; color: var(--accent); text-shadow: var(--glow); }
+        nav a {
+            color: #e0e0e0;
+            text-decoration: none;
+            margin-left: 35px;
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            transition: var(--transition);
+            position: relative;
+        }
+        @media (max-width: 768px) {
+            nav a { margin-left: 15px; font-size: 13px; }
+        }
+        nav a:hover, nav a.active { color: var(--accent); text-shadow: var(--glow); }
+
+        /* 核心修改：添加兜底背景图，微信里视频不显示时显示这张图 */
+        .page-video-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            overflow: hidden;
+            /* 兜底背景图 - 替换成你实际的背景图路径 */
+            background: url('images/hero-bg-fallback.jpg') center/cover no-repeat;
+        }
+        .page-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 1;
+            filter: none;
+            animation: subtleZoom 20s ease-in-out infinite alternate;
+        }
+        @keyframes subtleZoom {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.05); }
+        }
+        .page-overlay {
+            display: none !important;
+            opacity: 0 !important;
+            visibility: hidden !important;
+        }
+
+        /* 微信提示样式 */
+        #wechat-tip {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(0,0,0,0.85);
+            color: #fff;
+            padding: 12px 0;
+            text-align: center;
+            z-index: 9999;
+            font-size: 14px;
+            border-bottom: 1px solid var(--accent);
+            box-shadow: var(--glow);
+        }
+        #wechat-tip strong {
+            color: var(--accent);
+            text-shadow: var(--glow);
+        }
+
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 0 10%;
+            position: relative;
+            z-index: 1;
+            background: transparent;
+        }
+        .hero-content { 
+            max-width: 600px; 
+            z-index: 2;
+            position: relative;
+        }
+        .hero h1 { font-size: clamp(2.5rem, 5vw, 4.5rem); font-weight: 300; line-height: 1.2; margin-bottom: 25px; color: #fff; text-shadow: 0 0 10px rgba(0,0,0,0.7); }
+        .hero h1 b { font-weight: 700; color: var(--accent); text-shadow: var(--glow); }
+        .hero p { color: #fff; font-size: 18px; margin-bottom: 40px; font-weight: 400; text-shadow: 0 0 8px rgba(0,0,0,0.7); }
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            background: rgba(0,0,0,0.3);
+            border-radius: 50px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            transition: var(--transition);
+            text-shadow: 0 0 5px rgba(0,240,255,0.5);
+        }
+        .btn:hover {
+            background: var(--accent);
+            color: #000;
+            box-shadow: var(--glow);
+            transform: translateY(-2px);
+        }
+        section {
+            padding: 120px 10%;
+            position: relative;
+            z-index: 1;
+            background: transparent !important;
+        }
+        .section-title {
+            font-size: clamp(1.5rem, 3vw, 2.5rem);
+            font-weight: 400;
+            margin-bottom: 80px;
+            text-align: center;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(0,0,0,0.7);
+        }
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 50px;
+            height: 2px;
+            background: var(--accent);
+            margin: 20px auto 0;
+            box-shadow: var(--glow);
+        }
+        .about {
+            background: transparent !important;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+        }
+        @media (max-width: 768px) { 
+            .about { grid-template-columns: 1fr; gap: 40px; }
+            .about-img { order: -1; }
+        }
+        .about-text h3 {
+            font-size: 24px;
+            font-weight: 500;
+            margin-bottom: 20px;
+            color: var(--accent);
+            text-shadow: var(--glow);
+        }
+        .about-text p { color: #fff; margin-bottom: 20px; font-weight: 400; font-size: 16px; text-shadow: 0 0 8px rgba(0,0,0,0.8); }
+        .skills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+        .skill-tag {
+            padding: 6px 16px;
+            border: 1px solid var(--accent);
+            background: rgba(0,0,0,0.3);
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #fff;
+            text-shadow: 0 0 4px rgba(0,0,0,0.7);
+            transition: var(--transition);
+        }
+        .skill-tag:hover { border-color: var(--accent); color: var(--accent); box-shadow: var(--glow); background: rgba(0,0,0,0.5); }
+        .exp-tag, .artist-list, .event-list {
+            font-size: 13px;
+            color: #fff;
+            margin-top: 10px;
+            line-height: 1.6;
+            font-weight: 400;
+            text-shadow: 0 0 6px rgba(0,0,0,0.7);
+            display: block;
+        }
+
+        .works-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            position: relative;
+        }
+        @media (max-width: 768px) { .works-grid { grid-template-columns: 1fr; } }
+
+        .project-item {
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            background: rgba(0,0,0,0.35);
+            transition: var(--transition);
+            position: relative;
+            z-index: 1;
+        }
+        .project-item:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.5), var(--glow);
+            background: rgba(0,0,0,0.5);
+        }
+        .project-item.expanded {
+            transform: scale(1.03);
+            z-index: 10;
+            box-shadow: 0 20px 40px rgba(0, 240, 255, 0.3), 0 0 30px rgba(0, 240, 255, 0.2);
+        }
+        @media (max-width: 768px) {
+            .project-item.expanded {
+                transform: scale(1.01);
+            }
+        }
+
+        .project-cover {
+            width: 100%;
+            aspect-ratio: 16/9;
+            position: relative;
+            transition: var(--transition);
+        }
+        .project-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+        .project-item:hover .project-cover img {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+        .project-item.expanded .project-cover img {
+            transform: scale(1.08);
+            opacity: 1;
+        }
+        .project-cover .cover-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 25px;
+            background: linear-gradient(transparent, rgba(0,0,0,0.85));
+            z-index: 2;
+        }
+        .cover-caption h4 { 
+            font-weight: 500; 
+            font-size: 16px;
+            margin-bottom: 5px; 
+            color: #fff;
+            text-shadow: 0 0 10px rgba(0,0,0,1);
+        }
+        .cover-caption p { 
+            font-size: 13px; 
+            font-weight: 400;
+            color: #fff;
+            text-shadow: 0 0 6px rgba(0,0,0,1);
+            transition: var(--transition);
+        }
+        .project-item:hover .cover-caption p {
+            color: var(--accent);
+        }
+
+        .project-details {
+            display: none;
+            padding: 15px;
+            gap: 10px;
+            flex-wrap: wrap;
+            background: rgba(0,0,0,0.4);
+        }
+        .project-details.show {
+            display: flex;
+            animation: fadeIn 0.4s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .detail-img {
+            width: calc(50% - 5px);
+            aspect-ratio: 16/9;
+            border-radius: 4px;
+            overflow: hidden;
+            cursor: zoom-in;
+            transition: var(--transition);
+        }
+        .detail-img:hover {
+            transform: scale(1.02);
+            box-shadow: var(--glow);
+        }
+        .detail-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        @media (max-width: 768px) {
+            .detail-img { width: 100%; }
+        }
+
+        .image-viewer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.97);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+        }
+        .image-viewer.show {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .viewer-content {
+            position: relative;
+            width: 98%;
+            height: 98%;
+            max-width: none;
+            max-height: none;
+        }
+
+        .viewer-image-container {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            border-radius: 4px;
+            position: relative;
+        }
+        .viewer-image {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            max-width: 98%;
+            max-height: 98%;
+            cursor: grab;
+            transition: transform 0.2s ease;
+        }
+        .viewer-image.grabbing {
+            cursor: grabbing;
+        }
+
+        .viewer-nav {
+            position: absolute;
+            top: 50%;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            transform: translateY(-50%);
+            padding: 0 10px;
+            pointer-events: none;
+        }
+        .nav-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.7);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            pointer-events: auto;
+            z-index: 10;
+        }
+        .nav-btn:hover {
+            background: var(--accent);
+            color: #000;
+            box-shadow: var(--glow);
+            transform: scale(1.1);
+        }
+        @media (max-width: 768px) {
+            .nav-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 22px;
+            }
+        }
+
+        .viewer-close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.7);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            z-index: 10;
+        }
+        .viewer-close:hover {
+            background: var(--accent);
+            color: #000;
+            box-shadow: var(--glow);
+        }
+
+        .viewer-counter {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #fff;
+            font-size: 16px;
+            background: rgba(0,0,0,0.7);
+            padding: 8px 20px;
+            border-radius: 20px;
+            border: 1px solid var(--accent);
+            z-index: 10;
+        }
+
+        .contact {
+            text-align: center;
+            padding-bottom: 150px;
+            background: transparent !important;
+        }
+        .contact p {
+            color: #fff;
+            font-size: 18px;
+            font-weight: 400;
+            margin: 15px 0;
+            text-shadow: 0 0 8px rgba(0,0,0,0.8);
+        }
+        .contact p strong { color: var(--accent); text-shadow: var(--glow); }
+
+        footer {
+            padding: 50px;
+            text-align: center;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 400;
+            text-shadow: 0 0 6px rgba(0,0,0,0.7);
+            border-top: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+            z-index: 1;
+            background: transparent;
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: rgba(0, 240, 255, 0.15);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            z-index: 998;
+        }
+        .back-to-top:hover {
+            background: var(--accent);
+            color: #000;
+            box-shadow: var(--glow);
+            transform: translateY(-3px);
+        }
+        .back-to-top.show {
+            opacity: 1;
+            visibility: visible;
+        }
+    </style>
+</head>
+<body>
+    <!-- 微信环境提示 -->
+    <div id="wechat-tip" style="display: none;">
+        为获得最佳体验，建议点击右上角 → <strong>在浏览器中打开</strong> 查看完整视频效果
+    </div>
+
+    <div class="page-video-container">
+        <video class="page-video" autoplay muted loop playsinline preload="auto" id="bgVideo">
+            <source src="videos/background.mp4" type="video/mp4">
+            <img src="images/hero-bg-fallback.jpg" alt="舞美灯光背景">
+        </video>
+    </div>
+    <div class="page-overlay"></div>
+
+    <header>
+        <div class="logo"><b>LJ</b> JASON</div>
+        <nav>
+            <a href="#home" class="active">首页</a>
+            <a href="#about">关于</a>
+            <a href="#works">作品</a>
+            <a href="#contact">联系</a>
+        </nav>
+    </header>
+
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <h1>Lighting shapes <br>the <b>Stage</b></h1>
+            <p>11年舞台灯光设计实战经验，专注夜店/电音节/商业空间灯光设计与现场执行</p>
+            <a href="#works" class="btn">查看作品</a>
+        </div>
+    </section>
+
+    <section class="about" id="about">
+        <div class="about-text">
+            <h3>关于 / Profile</h3>
+            <p>2013年至2025年深耕舞台灯光设计领域，累计11年专业从业经验，始终任职灯光师核心岗位，深耕上海多家知名夜店、LIVE HOUSE领域，具备丰富的现场演出灯光实操经验。</p>
+            <p>擅长舞台及室内空间灯光效果可视化设计，精通各类专业灯光控台操作与设计软件，可独立完成灯光方案设计、现场编程、设备操控及落地执行全流程工作。</p>
+            <p>参与CREAMFIELDS（2018上海）、EDC（2023/2025苏州）After Party、STORM（2024广州）等顶级电音活动的现场灯光执行，曾为Skrillex、Martin Garrix、Illenium、San Holo、DJ Snake、Hardwell等多位国际知名DJ艺人的演出打造舞台灯光效果，适配各类演出、商业空间的灯光设计需求。</p>
+            <div class="skills">
+                <span class="skill-tag">GrandMA2/3</span>
+                <span class="skill-tag">the Tiger</span>
+                <span class="skill-tag">Depence 3</span>
+                <span class="skill-tag">Blender</span>
+                <span class="skill-tag">CAD</span>
+                <span class="skill-tag">灯光可视化设计</span>
+                <span class="skill-tag">现场灯光控制</span>
+                <span class="skill-tag">舞美建模</span>
+            </div>
+            <span class="exp-tag">任职经历：LINX-CLUB | MYST-CLUB | BEEHIVE-CLUB | PLAY GROUND-CLUB | 瓦肆LIVE HOUSE | ANOTHERSIDE CLUB 等</span>
+            <div class="artist-list">
+                合作艺人：Skrillex, Martin Garrix, Illenium, San Holo, DJ Snake, Hardwell, Dimension 等
+            </div>
+            <div class="event-list">
+                代表活动：2025 EDC苏州站After Party | 2023 EDC苏州站After Party | 2024 San Holo中国巡演 | 2024 Hardwell演出 | 2025 Dimension上海站 | 2024 F1官方赛后派对 | SOOS电子音乐派对 | BUNDLAND CARNIVAL | 上海INS新乐园 | 上海外滩CLUB | 苏州CROSS ROOM | 上海K11 GARAGE 等
+            </div>
+        </div>
+        <div class="about-img">
+            <img loading="lazy" src="images/avatar.jpg" alt="LJ JASON" style="width:100%; border-radius:10px; opacity:0.9;">
+        </div>
+    </section>
+
+    <section id="works">
+        <h2 class="section-title">作品集 / <span class="glow-text">Works</span></h2>
+        <div class="works-grid" id="projectsContainer">
+            <!-- JS自定义生成30个项目，名称/描述可单独修改 -->
+        </div>
+    </section>
+
+    <section class="contact" id="contact">
+        <h2 class="section-title">联系 / <span class="glow-text">Contact</span></h2>
+        <p>邮箱：<strong>Jasonzjy1007@gmail.com</strong></p>
+        <p>微信：<strong>Lightingstaff</strong></p>
+        <p>电话：<strong>18576473418</strong></p>
+        <p>instagram：<strong>101000jason</strong></p>
+        <p>小红书：<strong>LJ Jason</strong></p>
+    </section>
+
+    <footer>
+        <p>© 2025 LJ JASON 舞美灯光设计 | 保留所有权利</p>
+    </footer>
+
+    <a href="#home" class="back-to-top" id="backToTop">↑</a>
+
+    <!-- 图片查看器 -->
+    <div class="image-viewer" id="imageViewer">
+        <div class="viewer-content">
+            <div class="viewer-image-container">
+                <img src="" alt="查看大图" class="viewer-image" id="viewerImage">
+            </div>
+            <div class="viewer-nav">
+                <div class="nav-btn" id="prevBtn">←</div>
+                <div class="nav-btn" id="nextBtn">→</div>
+            </div>
+            <div class="viewer-close" id="viewerClose">×</div>
+            <div class="viewer-counter" id="viewerCounter">1/10</div>
+        </div>
+    </div>
+
+    <script>
+        // ========== 核心：自定义30个项目（按要求配置名称，描述统一为灯光设计+现场执行） ==========
+        const projectData = [
+            // 第1个项目
+            {
+                id: 1,
+                name: "2024 sanholo China tour",
+                cover: "images/project_1_cover.jpg",
+                desc: "舞美现场执行",
+                details: [
+                    "images/project_1_1.jpg",
+                    "images/project_1_2.jpg",
+                    "images/project_1_3.jpg",
+                    "images/project_1_4.jpg",
+                    "images/project_1_5.jpg",
+                    "images/project_1_6.jpg"
+                ]
+            },
+            // 第2个项目
+            {
+                id: 2,
+                name: "2024极免速递年会",
+                cover: "images/project_2_cover.jpg",
+                desc: "舞台舞美灯光全案设计 ",
+                details: [
+                    "images/project_2_1.jpg",
+                    "images/project_2_2.jpg",
+                    "images/project_2_3.jpg",
+                    "images/project_2_4.jpg",
+                    "images/project_2_5.jpg",
+                    "images/project_2_6.jpg",
+                    "images/project_2_7.jpg"
+                ]
+            },
+            // 第3个项目
+            {
+                id: 3,
+                name: "2025 dimension 上海站",
+                cover: "images/project_3_cover.jpg",
+                desc: "灯光舞美设计 & 现场执行",
+                details: [
+                    "images/project_3_1.jpg",
+                    "images/project_3_2.jpg",
+                    "images/project_3_3.jpg",
+                    "images/project_3_4.jpg",
+                    "images/project_3_5.jpg",
+                    "images/project_3_6.jpg",
+                    "images/project_3_7.jpg",
+                    "images/project_3_8.jpg"
+                ]
+            },
+            // 第4个项目
+            {
+                id: 4,
+                name: "2025 edc after party",
+                cover: "images/project_4_cover.jpg",
+                desc: "舞美灯光全案设计 &  现场执行",
+                details: [
+                    "images/project_4_1.jpg",
+                    "images/project_4_2.jpg",
+                    "images/project_4_3.jpg",
+                    "images/project_4_4.jpg",
+                    "images/project_4_5.jpg",
+                    "images/project_4_6.jpg",
+                    "images/project_4_7.jpg"
+                    
+                ]
+            },
+            // 第5个项目
+            {
+                id: 5,
+                name: "2025 edc after party 2",
+                cover: "images/project_5_cover.jpg",
+                desc: "舞美灯光全案设计 & 现场执行",
+                details: [
+                    "images/project_5_1.jpg",
+                    "images/project_5_2.jpg",
+                    "images/project_5_3.jpg",
+                    "images/project_5_4.jpg",
+                    "images/project_5_5.jpg",
+                    "images/project_5_6.jpg",
+                    "images/project_5_7.jpg",
+                    "images/project_5_8.jpg",
+                    "images/project_5_9.jpg",
+                    "images/project_5_10.jpg"
+                ]
+            },
+            // 第6个项目
+            {
+                id: 6,
+                name: "BUNDLAND CARNIVAL",
+                cover: "images/project_6_cover.jpg",
+                desc: "舞美灯光全案设计 & 现场执行",
+                details: [
+                    "images/project_6_1.jpg",
+                    "images/project_6_2.jpg",
+                    "images/project_6_3.jpg",
+                    "images/project_6_4.jpg",
+                    "images/project_6_5.jpg",
+                    "images/project_6_6.jpg",
+                    
+                ]
+            },
+            // 第7个项目
+            {
+                id: 7,
+                name: "DJ SNAKE",
+                cover: "images/project_7_cover.jpg",
+                desc: "舞美灯光全案设计 & 现场执行",
+                details: [
+                    "images/project_7_1.jpg",
+                    "images/project_7_2.jpg",
+                    "images/project_7_3.jpg",
+                    "images/project_7_4.jpg",
+                    "images/project_7_5.jpg",
+                    "images/project_7_6.jpg",
+                    "images/project_7_7.jpg",
+                    "images/project_7_8.jpg",
+                    "images/project_7_9.jpg",
+                    
+                ]
+            },
+            // 第8个项目
+            {
+                id: 8,
+                name: "Martin Garrix,f1官方赛后派对",
+                cover: "images/project_8_cover.jpg",
+                desc: "现场执行",
+                details: [
+                    "images/project_8_1.jpg",
+                    "images/project_8_2.jpg",
+                    "images/project_8_3.jpg",
+                    "images/project_8_4.jpg",
+                    "images/project_8_5.jpg",
+                    "images/project_8_6.jpg"
+                ]
+            },
+            // 第9个项目
+            {
+                id: 9,
+                name: "HARDWELL",
+                cover: "images/project_9_cover.jpg",
+                desc: "舞美灯光全案设计 & 加现场执行",
+                details: [
+                    "images/project_9_1.jpg",
+                    "images/project_9_2.jpg",
+                    "images/project_9_3.jpg",
+                    "images/project_9_4.jpg",
+                    "images/project_9_5.jpg",
+                    "images/project_9_6.jpg"
+                      
+                ]
+            },
+            // 第10个项目
+            {
+                id: 10,
+                name: "Kings of Convenience 上海站",
+                cover: "images/project_10_cover.jpg",
+                desc: "舞美灯光全案设计 & 现场执行",
+                details: [
+                    "images/project_10_1.jpg",
+                    "images/project_10_2.jpg",
+                    "images/project_10_3.jpg",
+                    "images/project_10_4.jpg",
+                    "images/project_10_5.jpg",
+                    "images/project_10_6.jpg"
+                ]
+            },
+            // 第11个项目
+            {
+                id: 11,
+                name: "live house 舞美设计",
+                cover: "images/project_11_cover.jpg",
+                desc: "舞美灯光全案设计 ",
+                details: [
+                    "images/project_11_1.jpg",
+                    "images/project_11_2.jpg",
+                    "images/project_11_3.jpg",
+                    "images/project_11_4.jpg",
+                    "images/project_11_5.jpg",
+                    "images/project_11_6.jpg"
+                ]
+            },
+            // 第12个项目
+            {
+                id: 12,
+                name: "livehouse演出",
+                cover: "images/project_12_cover.jpg",
+                desc: "舞美灯光全案设计 & 现场执行",
+                details: [
+                    "images/project_12_1.jpg",
+                    "images/project_12_2.jpg",
+                    "images/project_12_3.jpg",
+                    "images/project_12_4.jpg",
+                    "images/project_12_5.jpg",
+                    "images/project_12_6.jpg"
+                ]
+            },
+            // 第13个项目
+            {
+                id: 13,
+                name: "S0OS电子音乐派对",
+                cover: "images/project_13_cover.jpg",
+                desc: "舞美灯光全案设计 & 现场执行",
+                details: [
+                    "images/project_13_1.jpg",
+                    "images/project_13_2.jpg",
+                    "images/project_13_3.jpg",
+                    "images/project_13_4.jpg",
+                    "images/project_13_5.jpg",
+                    "images/project_13_6.jpg"
+                ]
+            },
+            // 第14个项目
+            {
+                id: 14,
+                name: "S0OS电子音乐派对2",
+                cover: "images/project_14_cover.jpg",
+                desc: "舞美灯光全案设计 & 现场执行",
+                details: [
+                    "images/project_14_1.jpg",
+                    "images/project_14_2.jpg",
+                    "images/project_14_3.jpg",
+                    "images/project_14_4.jpg",
+                    "images/project_14_5.jpg",
+                    "images/project_14_6.jpg"
+                ]
+            },
+            // 第15个项目
+            {
+                id: 15,
+                name: "百威万圣节",
+                cover: "images/project_15_cover.jpg",
+                desc: "舞美灯光全案设计 ",
+                details: [
+                    "images/project_15_1.jpg",
+                    "images/project_15_2.jpg",
+                    "images/project_15_3.jpg",
+                    "images/project_15_4.jpg",
+                    "images/project_15_5.jpg",
+                    "images/project_15_6.jpg"
+                ]
+            },
+            // 第16个项目
+            {
+                id: 16,
+                name: "丛林电音节hardstyle舞台",
+                cover: "images/project_16_cover.jpg",
+                desc: "舞美灯光全案设计",
+                details: [
+                    "images/project_16_1.jpg",
+                    "images/project_16_2.jpg",
+                    "images/project_16_3.jpg",
+                    "images/project_16_4.jpg",
+                    "images/project_16_5.jpg",
+                    "images/project_16_6.jpg"
+                ]
+            },
+            // 第17个项目
+            {
+                id: 17,
+                name: "万豪户外音乐节",
+                cover: "images/project_17_cover.jpg",
+                desc: "舞美灯光全案设计",
+                details: [
+                    "images/project_17_1.jpg",
+                    "images/project_17_2.jpg",
+                    "images/project_17_3.jpg",
+                    "images/project_17_4.jpg",
+                    "images/project_17_5.jpg",
+                    "images/project_17_6.jpg"
+                ]
+            },
+            // 第18个项目
+            {
+                id: 18,
+                name: "上海focus超模机",
+                cover: "images/project_18_cover.jpg",
+                desc: "灯光视觉全案设计 ",
+                details: [
+                    "images/project_18_1.jpg",
+                    "images/project_18_2.jpg",
+                    "images/project_18_3.jpg",
+                    "images/project_18_4.jpg",
+                    "images/project_18_5.jpg",
+                    "images/project_18_6.jpg"
+                ]
+            },
+            // 第19个项目
+            {
+                id: 19,
+                name: "上海INS新乐园",
+                cover: "images/project_19_cover.jpg",
+                desc: "灯光视觉全案设计",
+                details: [
+                    "images/project_19_1.jpg",
+                    "images/project_19_2.jpg",
+                    "images/project_19_3.jpg",
+                    "images/project_19_4.jpg",
+                    "images/project_19_5.jpg",
+                    "images/project_19_6.jpg"
+                ]
+            },
+            // 第20个项目
+            {
+                id: 20,
+                name: "上海INS新乐园2",
+                cover: "images/project_20_cover.jpg",
+                desc: "灯光视觉全案设计",
+                details: [
+                    "images/project_20_1.jpg",
+                    "images/project_20_2.jpg",
+                    "images/project_20_3.jpg",
+                    "images/project_20_4.jpg",
+                    "images/project_20_5.jpg",
+                    
+                ]
+            },
+            // 第21个项目
+            {
+                id: 21,
+                name: "上海INS新乐园3",
+                cover: "images/project_21_cover.jpg",
+                desc: "灯光视觉全案设计",
+                details: [
+                    "images/project_21_1.jpg",
+                    "images/project_21_2.jpg",
+                    "images/project_21_3.jpg",
+                    "images/project_21_4.jpg",
+                    "images/project_21_5.jpg",
+                    "images/project_21_6.jpg"
+                ]
+            },
+            // 第22个项目
+            {
+                id: 22,
+                name: "上海INS新乐园 Culture club",
+                cover: "images/project_22_cover.jpg",
+                desc: "灯光视觉全案设计",
+                details: [
+                    "images/project_22_1.jpg",
+                    "images/project_22_2.jpg",
+                    "images/project_22_3.jpg",
+                    "images/project_22_4.jpg",
+                    "images/project_22_5.jpg",
+                    "images/project_22_6.jpg"
+                ]
+            },
+            // 第23个项目
+            {
+                id: 23,
+                name: "上海INS新乐园 Dlrty house club",
+                cover: "images/project_23_cover.jpg",
+                desc: "灯光视觉全案设计",
+                details: [
+                    "images/project_23_1.jpg",
+                    "images/project_23_2.jpg",
+                    "images/project_23_3.jpg",
+                    "images/project_23_4.jpg",
+                    
+                   
+                ]
+            },
+            // 第24个项目
+            {
+                id: 24,
+                name: "上海INS新乐园 palyground club 快闪",
+                cover: "images/project_24_cover.jpg",
+                desc: "灯光视觉全案设计",
+                details: [
+                    "images/project_24_1.jpg",
+                    "images/project_24_2.jpg",
+                    "images/project_24_3.jpg",
+                    "images/project_24_4.jpg",
+                    "images/project_24_5.jpg",
+                    "images/project_24_6.jpg"
+                ]
+            },
+            // 第25个项目
+            {
+                id: 25,
+                name: "上海K11 garage露台",
+                cover: "images/project_25_cover.jpg",
+                desc: "灯光视觉全案设计",
+                details: [
+                    "images/project_25_1.jpg",
+                    "images/project_25_2.jpg",
+                    "images/project_25_3.jpg",
+                    "images/project_25_4.jpg",
+                    "images/project_25_5.jpg",
+                    "images/project_25_6.jpg"
+                ]
+            },
+            // 第26个项目
+            {
+                id: 26,
+                name: "上海TANGO LIVEHOUSE 骑行夜店",
+                cover: "images/project_26_cover.jpg",
+                desc: "灯光视觉全案设计",
+                details: [
+                    "images/project_26_1.jpg",
+                    "images/project_26_2.jpg",
+                    "images/project_26_3.jpg",
+                    "images/project_26_4.jpg",
+                    "images/project_26_5.jpg",
+                    "images/project_26_6.jpg"
+                ]
+            },
+            // 第27个项目
+            {
+                id: 27,
+                name: "上海 another side club",
+                cover: "images/project_27_cover.jpg",
+                desc: "灯光视觉全案设计 & 现场执行",
+                details: [
+                    "images/project_27_1.jpg",
+                    "images/project_27_2.jpg",
+                    "images/project_27_3.jpg",
+                    "images/project_27_4.jpg",
+                    "images/project_27_5.jpg",
+                    "images/project_27_6.jpg"
+                ]
+            },
+            // 第28个项目
+            {
+                id: 28,
+                name: "苏州cross room club",
+                cover: "images/project_28_cover.jpg",
+                desc: "灯光视觉全案设计",
+                details: [
+                    "images/project_28_1.jpg",
+                    "images/project_28_2.jpg",
+                    "images/project_28_3.jpg",
+                    "images/project_28_4.jpg",
+                    "images/project_28_5.jpg",
+                    "images/project_28_6.jpg"
+                ]
+            },
+            // 第29个项目
+            {
+                id: 29,
+                name: "体育馆演出",
+                cover: "images/project_29_cover.jpg",
+                desc: "灯光视觉全案设计",
+                details: [
+                    "images/project_29_1.jpg",
+                    "images/project_29_2.jpg",
+                    "images/project_29_3.jpg",
+                    "images/project_29_4.jpg",
+                    "images/project_29_5.jpg",
+                    "images/project_29_6.jpg"
+                ]
+            },
+            // 第30个项目
+            {
+                id: 30,
+                name: "直播演出",
+                cover: "images/project_30_cover.jpg",
+                desc: "灯光视觉全案设计",
+                details: [
+                    "images/project_30_1.jpg",
+                    "images/project_30_2.jpg",
+                    "images/project_30_3.jpg",
+                    "images/project_30_4.jpg",
+                    "images/project_30_5.jpg",
+                    "images/project_30_6.jpg"
+                ]
+            }
+        ];
+
+        // 渲染自定义的项目到页面（无需修改）
+        const projectsContainer = document.getElementById('projectsContainer');
+        projectData.forEach(project => {
+            const projectItem = document.createElement('div');
+            projectItem.className = 'project-item';
+            projectItem.setAttribute('data-id', project.id);
+            
+            // 构建详情图片HTML
+            let detailHtml = '';
+            project.details.forEach((img, idx) => {
+                detailHtml += `
+                    <div class="detail-img" onclick="event.stopPropagation(); openImageViewer([
+                        ${project.details.map(src => `'${src}'`).join(',')}
+                    ], ${idx})">
+                        <img loading="lazy" src="${img}" alt="${project.name}-详情${idx+1}">
+                    </div>
+                `;
+            });
+
+            // 项目主体HTML
+            projectItem.innerHTML = `
+                <div class="project-cover">
+                    <img loading="lazy" src="${project.cover}" alt="${project.name}-封面">
+                    <div class="cover-caption">
+                        <h4>${project.name}</h4>
+                        <p>${project.desc}</p>
+                    </div>
+                </div>
+                <div class="project-details">${detailHtml}</div>
+            `;
+
+            // 绑定展开/收起事件
+            projectItem.addEventListener('click', function() {
+                toggleProjectDetails(this);
+            });
+
+            projectsContainer.appendChild(projectItem);
+        });
+
+        // ========== 项目详情展开/收起功能（无需修改） ==========
+        function toggleProjectDetails(element) {
+            const details = element.querySelector('.project-details');
+            const allItems = document.querySelectorAll('.project-item');
+            
+            // 关闭其他所有项目的详情
+            allItems.forEach(item => {
+                if (item !== element) {
+                    item.classList.remove('expanded');
+                    item.querySelector('.project-details').classList.remove('show');
+                }
+            });
+
+            // 切换当前项目
+            element.classList.toggle('expanded');
+            details.classList.toggle('show');
+        }
+
+        // ========== 图片查看器功能（无需修改） ==========
+        let currentViewerImages = [];
+        let currentViewerIndex = 0;
+        const imageViewer = document.getElementById('imageViewer');
+        const viewerImage = document.getElementById('viewerImage');
+        const viewerCounter = document.getElementById('viewerCounter');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const viewerClose = document.getElementById('viewerClose');
+
+        // 打开图片查看器
+        function openImageViewer(images, index) {
+            currentViewerImages = images;
+            currentViewerIndex = index;
+            updateViewerContent();
+            imageViewer.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // 更新查看器内容
+        function updateViewerContent() {
+            viewerImage.src = currentViewerImages[currentViewerIndex];
+            viewerCounter.textContent = `${currentViewerIndex + 1}/${currentViewerImages.length}`;
+            // 重置缩放和位置
+            viewerImage.style.transform = 'translate(-50%, -50%) scale(1)';
+            currentScale = 1;
+        }
+
+        // 上一张/下一张
+        prevBtn.addEventListener('click', () => {
+            currentViewerIndex = (currentViewerIndex - 1 + currentViewerImages.length) % currentViewerImages.length;
+            updateViewerContent();
+        });
+
+        nextBtn.addEventListener('click', () => {
+            currentViewerIndex = (currentViewerIndex + 1) % currentViewerImages.length;
+            updateViewerContent();
+        });
+
+        // 关闭查看器
+        viewerClose.addEventListener('click', () => {
+            imageViewer.classList.remove('show');
+            document.body.style.overflow = 'auto';
+        });
+
+        // ========== 图片拖拽缩放功能（无需修改） ==========
+        let isDragging = false;
+        let startX, startY, currentScale = 1;
+        
+        // 拖拽
+        viewerImage.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            startX = e.clientX - viewerImage.offsetLeft;
+            startY = e.clientY - viewerImage.offsetTop;
+            viewerImage.classList.add('grabbing');
+            e.preventDefault();
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            const x = e.clientX - startX;
+            const y = e.clientY - startY;
+            viewerImage.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px) scale(${currentScale})`;
+        });
+
+        document.addEventListener('mouseup', () => {
+            isDragging = false;
+            viewerImage.classList.remove('grabbing');
+        });
+
+        // 滚轮缩放
+        viewerImage.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            const delta = e.deltaY > 0 ? -0.1 : 0.1;
+            currentScale = Math.max(0.5, Math.min(3, currentScale + delta));
+            viewerImage.style.transform = `translate(-50%, -50%) scale(${currentScale})`;
+        });
+
+        // ========== 滚动导航效果（无需修改） ==========
+        const header = document.querySelector('header');
+        const backToTop = document.getElementById('backToTop');
+        const navLinks = document.querySelectorAll('nav a');
+
+        window.addEventListener('scroll', () => {
+            // 头部样式切换
+            if (window.scrollY > 50) {
+                header.classList.add('scrolled');
+                backToTop.classList.add('show');
+            } else {
+                header.classList.remove('scrolled');
+                backToTop.classList.remove('show');
+            }
+
+            // 导航激活状态
+            document.querySelectorAll('section').forEach(section => {
+                const top = section.offsetTop - 100;
+                const height = section.offsetHeight;
+                const id = section.getAttribute('id');
+                
+                if (window.scrollY >= top && window.scrollY < top + height) {
+                    navLinks.forEach(link => {
+                        link.classList.remove('active');
+                        if (link.getAttribute('href') === `#${id}`) {
+                            link.classList.add('active');
+                        }
+                    });
+                }
+            });
+        });
+
+        // 点击返回顶部平滑滚动
+        backToTop.addEventListener('click', (e) => {
+            e.preventDefault();
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        });
+
+        // ========== 新增：微信环境检测与处理 ==========
+        // 检测是否是微信内置浏览器
+        function isWechat() {
+            return /MicroMessenger/i.test(navigator.userAgent);
+        }
+
+        // 页面加载完成后执行
+        window.addEventListener('DOMContentLoaded', function() {
+            const wechatTip = document.getElementById('wechat-tip');
+            const bgVideo = document.getElementById('bgVideo');
+
+            // 如果是微信环境
+            if (isWechat()) {
+                // 1. 显示微信提示
+                wechatTip.style.display = 'block';
+                // 2. 隐藏视频，使用兜底背景图
+                bgVideo.style.display = 'none';
+            }
+        });
+    </script>
+
+</body>
+</html>
